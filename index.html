@@ -1,0 +1,2310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StudySprint — 30-Day Mastery Edition</title>
+  <meta name="description" content="StudySprint 30-Day Mastery Edition: all-in-one personal study tracker with Pomodoro cycles, 30-day goal & heatmap, 1-3-7-14-30 Spaced Repetition, Active Recall/Blurting, Feynman Technique, SQ3R, Interleaving, and Eisenhower Matrix.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (Light / Dark + High Contrast)
+       ========================================================================== */
+    :root {
+      --bg: #eef2fb;
+      --card: #ffffff;
+      --surface: #f5f7fd;
+      --ink: #17214a;
+      --mute: #4f5b87;
+      --line: #cdd6ee;
+      --blue: #2f4fd8;
+      --blue-hover: #223cb3;
+      --on: #ffffff;
+      --hi: #ffe45c;
+      --red: #b4232f;
+      --redbg: #fde8ea;
+      --okbg: #e0f5e8;
+      --ok: #126a3c;
+      --warnbg: #fff5d6;
+      --warn: #7a5200;
+      --purplebg: #efeaff;
+      --purple: #4a2fb8;
+      --shadow: 0 4px 16px rgba(23, 33, 74, 0.05);
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #10152b;
+        --card: #1a213f;
+        --surface: #222b52;
+        --ink: #eef1ff;
+        --mute: #a9b2d8;
+        --line: #333d69;
+        --blue: #93a8ff;
+        --blue-hover: #adc0ff;
+        --on: #10152b;
+        --hi: #e0be19;
+        --red: #ff9ba3;
+        --redbg: #47202c;
+        --okbg: #153b2a;
+        --ok: #8fe3b4;
+        --warnbg: #3d3114;
+        --warn: #ffd875;
+        --purplebg: #2c2354;
+        --purple: #c5b6ff;
+        --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #10152b;
+      --card: #1a213f;
+      --surface: #222b52;
+      --ink: #eef1ff;
+      --mute: #a9b2d8;
+      --line: #333d69;
+      --blue: #93a8ff;
+      --blue-hover: #adc0ff;
+      --on: #10152b;
+      --hi: #e0be19;
+      --red: #ff9ba3;
+      --redbg: #47202c;
+      --okbg: #153b2a;
+      --ok: #8fe3b4;
+      --warnbg: #3d3114;
+      --warn: #ffd875;
+      --purplebg: #2c2354;
+      --purple: #c5b6ff;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      color-scheme: dark;
+    }
+
+    /* ==========================================================================
+       2. BASE & LAYOUT STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.45 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--blue);
+      color: var(--on);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 100;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1, h2, h3, .big {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      margin: 0;
+      line-height: 1.12;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .big {
+      font-size: clamp(2.6rem, 5.5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .mute {
+      color: var(--mute);
+      font-size: 0.88rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cols {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (min-width: 860px) {
+      .cols {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      }
+      .cols-equal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* ==========================================================================
+       3. PROGRESS BARS, ALERTS & BADGES
+       ========================================================================== */
+    .track {
+      height: 28px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(10% - 2px),
+        var(--line) 0 10%
+      );
+      border: 2px solid var(--ink);
+      border-radius: 30px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .track div {
+      height: 100%;
+      background: var(--hi);
+      border-right: 3px solid var(--ink);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .track.thin {
+      height: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin: 8px 0;
+    }
+
+    .track.thin div {
+      background: var(--blue);
+      border-right: none;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--redbg);
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 8px;
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alert.good {
+      background: var(--okbg);
+      color: var(--ok);
+    }
+
+    .alert.warn {
+      background: var(--warnbg);
+      color: var(--warn);
+    }
+
+    .alert.info {
+      background: var(--purplebg);
+      color: var(--purple);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .badge.tech {
+      background: var(--purplebg);
+      color: var(--purple);
+      border-color: transparent;
+    }
+
+    .badge.conf-1, .badge.conf-2 {
+      background: var(--redbg);
+      color: var(--red);
+      border-color: transparent;
+    }
+
+    .badge.conf-3 {
+      background: var(--warnbg);
+      color: var(--warn);
+      border-color: transparent;
+    }
+
+    .badge.conf-4, .badge.conf-5 {
+      background: var(--okbg);
+      color: var(--ok);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       4. FORMS, INPUTS, TEXTAREAS & BUTTONS (Accessible 44px Touch Targets)
+       ========================================================================== */
+    label {
+      display: block;
+      font-size: 0.87rem;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    label > input,
+    label > select,
+    label > textarea {
+      margin-top: 4px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      min-width: 0;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      margin: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    input:hover, select:hover, textarea:hover {
+      border-color: var(--blue);
+    }
+
+    [aria-invalid="true"] {
+      border-color: var(--red) !important;
+      border-width: 2px;
+    }
+
+    button {
+      cursor: pointer;
+      width: auto;
+      font-weight: 600;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      border-color: var(--blue);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--on);
+    }
+
+    button.primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    button.danger {
+      background: var(--redbg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    button.sm {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.84rem;
+    }
+
+    button.pill {
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    button.pill[aria-pressed="true"],
+    button.tab-btn[aria-selected="true"] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--on);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .fields {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 520px) {
+      .fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .err {
+      display: block;
+      color: var(--red);
+      font-size: 0.81rem;
+      font-weight: 600;
+      margin-top: 3px;
+      min-height: 1.05em;
+    }
+
+    /* ==========================================================================
+       5. POMODORO PHASE TABS & CYCLE DISPLAY
+       ========================================================================== */
+    .pomo-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+
+    .pomo-cycles {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cycle-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      background: transparent;
+    }
+
+    .cycle-dot.done {
+      background: var(--blue);
+    }
+
+    /* ==========================================================================
+       6. 30-DAY HEATMAP & SUBJECT BARS
+       ========================================================================== */
+    .heatmap-30 {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .heatmap-30 {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--mute);
+      background: var(--card);
+      user-select: none;
+    }
+
+    .hm-cell.lv1 { background: rgba(47, 79, 216, 0.22); color: var(--ink); }
+    .hm-cell.lv2 { background: rgba(47, 79, 216, 0.48); color: var(--ink); }
+    .hm-cell.lv3 { background: rgba(47, 79, 216, 0.76); color: #fff; }
+    .hm-cell.lv4 { background: var(--blue); color: var(--on); }
+    .hm-cell.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) 62px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 16px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+      border-radius: 0 8px 8px 0;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       7. STUDY TECHNIQUES WORKBENCH (TABS, PANELS, EISENHOWER, SQ3R, SR)
+       ========================================================================== */
+    .tech-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .tech-panel {
+      display: none;
+    }
+
+    .tech-panel.active {
+      display: block;
+    }
+
+    .sr-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sr-steps {
+      display: inline-flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .sr-step {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--mute);
+    }
+
+    .sr-step.done {
+      background: var(--okbg);
+      color: var(--ok);
+      border-color: transparent;
+    }
+
+    .sr-step.due {
+      background: var(--redbg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .blur-notes {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      transition: filter 0.2s ease;
+    }
+
+    .blur-notes.hidden-notes textarea {
+      filter: blur(7px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .sq3r-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .matrix-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .quad {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 110px;
+    }
+
+    .quad h4 {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .q-task {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       8. HISTORY LIST, EXAM ITEMS & TOAST
+       ========================================================================== */
+    ul.clean-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.clean-list li {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    ul.clean-list li:first-child {
+      border-top: none;
+    }
+
+    .exam-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: var(--card);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      max-width: calc(100vw - 40px);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         1. HEADER & GLOBAL CONTROLS
+         ====================================================================== -->
+    <header class="row" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <h1>StudySprint</h1>
+        <div class="mute">Log a session, keep your 7-day &amp; 30-day goals on pace, and master every topic.</div>
+      </div>
+      <div class="row" role="toolbar" aria-label="Workspace controls">
+        <button type="button" class="sm" id="themeToggle" aria-label="Toggle color theme">Theme: Auto</button>
+        <button type="button" class="sm" id="clear">Clear Sample Data</button>
+        <button type="button" class="sm danger" id="resetAllBtn">Reset All Data</button>
+      </div>
+    </header>
+
+    <!-- STORAGE FALLBACK WARNING (Original Spec) -->
+    <div id="storageWarn" class="alert" hidden>
+      Could not connect to or save with the cloud database; changes may not persist across refreshes.
+    </div>
+
+    <!-- DYNAMIC SMART ALERTS (7-Day Inactivity, Weekly Target, and Spaced Repetition Due) -->
+    <div id="alerts" aria-live="polite"></div>
+
+    <!-- ======================================================================
+         2. ORIGINAL 7-DAY DASHBOARD & 30-DAY MONTHLY TRACKER
+         ====================================================================== -->
+    <div class="cols">
+      <!-- LAST 7 DAYS & WEEKLY GOAL (Original Core Requirement) -->
+      <section aria-labelledby="week-heading">
+        <h2 id="week-heading">
+          <span>Last 7 days</span>
+          <span class="badge" id="monthSummaryBadge">Last 30d: 0 h</span>
+        </h2>
+        <div class="big" id="total">0 h</div>
+        <div class="track" id="track" role="progressbar" aria-label="Weekly goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="fill" style="width:0%"></div>
+        </div>
+        <div class="mute" id="progressText">0% of your 10 h goal</div>
+
+        <form id="goalForm" novalidate style="margin-top:12px">
+          <label for="goal">Weekly study goal (hours)</label>
+          <div class="row" style="margin-top:4px">
+            <input id="goal" type="number" step="0.5" inputmode="decimal" style="width:105px">
+            <button type="submit">Save goal</button>
+          </div>
+          <span class="err" id="goalErr" role="alert"></span>
+        </form>
+      </section>
+
+      <!-- TIME PER SUBJECT (7-DAY / 30-DAY TOGGLE) & WEAKEST SUBJECT -->
+      <section aria-labelledby="chart-heading">
+        <h2 id="chart-heading">
+          <span id="chartTitleText">Time per subject, last 7 days</span>
+          <div class="row" role="group" aria-label="Chart timeframe">
+            <button type="button" class="pill" data-range="7" aria-pressed="true">7 Days</button>
+            <button type="button" class="pill" data-range="30" aria-pressed="false">30 Days</button>
+          </div>
+        </h2>
+        <div id="chart"></div>
+
+        <h3 style="margin:18px 0 4px">Weakest subject</h3>
+        <div id="weak"></div>
+        <div id="confOverview" style="margin-top:8px"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         3. FULL POMODORO TIMER & 30-DAY MONTHLY HABIT ROADMAP
+         ====================================================================== -->
+    <div class="cols cols-equal">
+      <!-- POMODORO TIMER CARD -->
+      <section aria-labelledby="pomo-heading">
+        <h2 id="pomo-heading">
+          <span>Pomodoro timer</span>
+          <span class="pomo-cycles" id="pomoCycleDots" aria-label="Completed Pomodoro cycles"></span>
+        </h2>
+
+        <!-- Phase Tabs: Focus / Short Break / Long Break -->
+        <div class="row" role="tablist" aria-label="Pomodoro phase">
+          <button type="button" class="pill" role="tab" data-phase="focus" aria-pressed="true">Focus</button>
+          <button type="button" class="pill" role="tab" data-phase="short" aria-pressed="false">Short Break (5m)</button>
+          <button type="button" class="pill" role="tab" data-phase="long" aria-pressed="false">Long Break (15m)</button>
+        </div>
+
+        <div class="pomo-box">
+          <div class="row" style="justify-content:space-between; align-items:baseline;">
+            <div class="big" id="clock" role="timer" aria-live="off">25:00</div>
+            <span class="badge tech" id="pomoCycleText">Cycle 1 / 4</span>
+          </div>
+
+          <div class="track thin" aria-hidden="true">
+            <div id="pomoBar" style="width:0%"></div>
+          </div>
+
+          <!-- Focus Duration Presets -->
+          <div class="row" style="margin-top:8px" role="group" aria-label="Focus duration presets">
+            <span class="mute">Focus preset:</span>
+            <button type="button" class="pill" data-mins="15" aria-pressed="false">15m</button>
+            <button type="button" class="pill" data-mins="25" aria-pressed="true">25m</button>
+            <button type="button" class="pill" data-mins="45" aria-pressed="false">45m</button>
+            <button type="button" class="pill" data-mins="50" aria-pressed="false">50m</button>
+          </div>
+
+          <!-- Technique tag for direct logging -->
+          <div class="row" style="margin-top:10px">
+            <label for="pomoTech" style="flex:1; min-width:170px;">Technique used during focus
+              <select id="pomoTech"></select>
+            </label>
+          </div>
+
+          <!-- Timer Action Buttons (Preserves original #tStart, #tReset, #tLog IDs) -->
+          <div class="row" style="margin-top:12px">
+            <button type="button" class="primary" id="tStart">Start</button>
+            <button type="button" id="tReset">Reset</button>
+            <button type="button" id="tLog">Log this time</button>
+          </div>
+
+          <!-- Sound & Auto-advance toggles -->
+          <div class="row" style="margin-top:10px; justify-content:space-between;">
+            <label class="row" style="cursor:pointer; font-weight:500;">
+              <input type="checkbox" id="pomoAuto"> Auto-advance break/focus
+            </label>
+            <button type="button" class="sm" id="pomoSoundBtn" aria-pressed="true">Chime: On</button>
+          </div>
+
+          <p class="mute" id="tMsg" role="status" aria-live="polite" style="margin:8px 0 0">
+            Study for 25 minutes, then log it or take a 5-minute break.
+          </p>
+        </div>
+      </section>
+
+      <!-- 30-DAY MONTHLY PROGRESS & CONSISTENCY HEATMAP -->
+      <section aria-labelledby="dash30-heading">
+        <h2 id="dash30-heading">
+          <span>30-day monthly tracker</span>
+          <span class="badge" id="paceText">Target pace: 1.33 h/day</span>
+        </h2>
+
+        <div class="row" style="align-items:baseline; justify-content:space-between;">
+          <div class="big" id="total30">0 h</div>
+          <div class="mute" id="progressText30">0% of your 40 h 30-day goal</div>
+        </div>
+
+        <div class="track" id="track30" role="progressbar" aria-label="30-day monthly goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="fill30" style="width:0%"></div>
+        </div>
+
+        <h3>30-Day Consistency Heatmap</h3>
+        <div id="heatmap30" class="heatmap-30" aria-label="30-day study consistency heatmap"></div>
+        <div class="row" style="justify-content:space-between; margin-top:4px;">
+          <span class="mute">30 days ago</span>
+          <span class="mute">Less &square; &blacksquare; More &bull; Today</span>
+        </div>
+
+        <form id="goal30Form" novalidate style="margin-top:12px">
+          <label for="goal30">30-day monthly goal (hours)</label>
+          <div class="row" style="margin-top:4px">
+            <input id="goal30" type="number" step="1" min="1" max="720" inputmode="decimal" style="width:105px">
+            <button type="submit">Save 30-day goal</button>
+          </div>
+          <span class="err" id="goal30Err" role="alert"></span>
+        </form>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         4. STUDY TECHNIQUES WORKBENCH (Spaced Repetition, Active Recall, Feynman, SQ3R, Interleaving, Eisenhower)
+         ====================================================================== -->
+    <section aria-labelledby="tech-heading">
+      <h2 id="tech-heading">
+        <span>Study Techniques Lab</span>
+        <span class="badge tech">6 Evidence-Based Methods</span>
+      </h2>
+
+      <div class="tech-tabs" role="tablist" aria-label="Study technique tabs">
+        <button type="button" class="pill tab-btn" role="tab" data-tab="sr" aria-selected="true">Spaced Repetition</button>
+        <button type="button" class="pill tab-btn" role="tab" data-tab="recall" aria-selected="false">Active Recall / Blurting</button>
+        <button type="button" class="pill tab-btn" role="tab" data-tab="feynman" aria-selected="false">Feynman Technique</button>
+        <button type="button" class="pill tab-btn" role="tab" data-tab="sq3r" aria-selected="false">SQ3R Reading</button>
+        <button type="button" class="pill tab-btn" role="tab" data-tab="interleave" aria-selected="false">Interleaving</button>
+        <button type="button" class="pill tab-btn" role="tab" data-tab="matrix" aria-selected="false">Eisenhower Matrix</button>
+      </div>
+
+      <!-- 1. Spaced Repetition -->
+      <div class="tech-panel active" id="panel-sr" role="tabpanel">
+        <p class="mute" style="margin-top:0">Automatic 1-3-7-14-30 day revision intervals generated from every logged topic.</p>
+        <div id="srList"></div>
+      </div>
+
+      <!-- 2. Active Recall & Blurting -->
+      <div class="tech-panel" id="panel-recall" role="tabpanel">
+        <div class="fields">
+          <label for="brSubject">Subject<select id="brSubject"></select></label>
+          <label for="brTopic">Topic<input id="brTopic" maxlength="60" placeholder="e.g. Photosynthesis"></label>
+        </div>
+        <div class="row" style="justify-content:space-between; margin-top:10px">
+          <span class="mute">1. Paste or write reference notes, hide them, then brain-dump from memory.</span>
+          <button type="button" class="sm" id="brToggleBtn">Hide Reference Notes</button>
+        </div>
+        <div class="blur-notes" id="brRefWrap" style="margin-top:6px">
+          <textarea id="brRef" placeholder="Reference notes to hide before blurting..."></textarea>
+        </div>
+        <label for="brDump" style="margin-top:10px">2. Memory Brain Dump (Blurting)
+          <textarea id="brDump" placeholder="Write everything you remember without looking..."></textarea>
+        </label>
+        <div class="fields" style="margin-top:10px">
+          <label for="brMins">Minutes<input id="brMins" type="number" min="1" max="1440" value="20"></label>
+          <label for="brConf">Confidence<select id="brConf"></select></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="primary" id="brSaveBtn">Log Blurting Session</button>
+        </div>
+      </div>
+
+      <!-- 3. Feynman Technique -->
+      <div class="tech-panel" id="panel-feynman" role="tabpanel">
+        <div class="fields">
+          <label for="fySubject">Subject<select id="fySubject"></select></label>
+          <label for="fyConcept">Concept Name<input id="fyConcept" maxlength="60" placeholder="e.g. Newton's Third Law"></label>
+        </div>
+        <label for="fySimple" style="margin-top:10px">1. Explain it simply (as if teaching a 12-year-old)
+          <textarea id="fySimple" placeholder="Use plain language and analogies..."></textarea>
+        </label>
+        <div class="fields" style="margin-top:10px">
+          <label for="fyGaps">2. Knowledge Gaps Found
+            <textarea id="fyGaps" placeholder="Where did you get stuck?"></textarea>
+          </label>
+          <label for="fyRefine">3. Refined &amp; Simplified Analogies
+            <textarea id="fyRefine" placeholder="Clarify weak spots..."></textarea>
+          </label>
+        </div>
+        <div class="fields" style="margin-top:10px">
+          <label for="fyMins">Minutes<input id="fyMins" type="number" min="1" max="1440" value="25"></label>
+          <label for="fyConf">Confidence<select id="fyConf"></select></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="primary" id="fySaveBtn">Log Feynman Session</button>
+        </div>
+      </div>
+
+      <!-- 4. SQ3R Reading Method -->
+      <div class="tech-panel" id="panel-sq3r" role="tabpanel">
+        <div class="fields" style="margin-bottom:10px">
+          <label for="sqSubject">Subject<select id="sqSubject"></select></label>
+          <label for="sqChapter">Chapter / Reading Topic<input id="sqChapter" maxlength="60" placeholder="e.g. Chapter 4: World War II"></label>
+        </div>
+        <label class="sq3r-item"><input type="checkbox" id="sq1"> <span><strong>Survey:</strong> Skim headings, diagrams, and summary first.</span></label>
+        <label class="sq3r-item"><input type="checkbox" id="sq2"> <span><strong>Question:</strong> Turn headings into questions before reading.</span></label>
+        <label class="sq3r-item"><input type="checkbox" id="sq3"> <span><strong>Read:</strong> Read actively looking for answers.</span></label>
+        <label class="sq3r-item"><input type="checkbox" id="sq4"> <span><strong>Recite:</strong> Summarize key points aloud or in your own words.</span></label>
+        <label class="sq3r-item"><input type="checkbox" id="sq5"> <span><strong>Review:</strong> Re-check your answers and weak areas.</span></label>
+        <label for="sqNotes">Key Questions &amp; Takeaways
+          <textarea id="sqNotes" placeholder="Summarize main answers..."></textarea>
+        </label>
+        <div class="fields" style="margin-top:10px">
+          <label for="sqMins">Minutes<input id="sqMins" type="number" min="1" max="1440" value="30"></label>
+          <label for="sqConf">Confidence<select id="sqConf"></select></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="primary" id="sqSaveBtn">Log SQ3R Session</button>
+        </div>
+      </div>
+
+      <!-- 5. Interleaving Mixer -->
+      <div class="tech-panel" id="panel-interleave" role="tabpanel">
+        <div class="stat-box" id="interleaveSuggestion"></div>
+        <div class="row">
+          <button type="button" id="shuffleMixBtn">Shuffle 3-Subject Mix</button>
+          <button type="button" class="primary" id="startMixPomoBtn">Load into Pomodoro</button>
+        </div>
+      </div>
+
+      <!-- 6. Eisenhower Priority Matrix -->
+      <div class="tech-panel" id="panel-matrix" role="tabpanel">
+        <form id="matrixForm" class="row" novalidate>
+          <input id="mxTask" maxlength="70" placeholder="Add a study task..." style="flex:2; min-width:200px">
+          <select id="mxQuad" style="flex:1; min-width:170px">
+            <option value="q1">Do First (Urgent &amp; Important)</option>
+            <option value="q2">Schedule (Important, Not Urgent)</option>
+            <option value="q3">Quick Batch (Urgent, Less Important)</option>
+            <option value="q4">Defer (Neither)</option>
+          </select>
+          <button type="submit" class="primary">Add Task</button>
+        </form>
+        <div class="matrix-grid">
+          <div class="quad"><h4><span>Do First</span><span class="badge conf-1" id="cnt-q1">0</span></h4><div id="list-q1"></div></div>
+          <div class="quad"><h4><span>Schedule</span><span class="badge tech" id="cnt-q2">0</span></h4><div id="list-q2"></div></div>
+          <div class="quad"><h4><span>Quick Batch</span><span class="badge conf-3" id="cnt-q3">0</span></h4><div id="list-q3"></div></div>
+          <div class="quad"><h4><span>Defer</span><span class="badge" id="cnt-q4">0</span></h4><div id="list-q4"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. ORIGINAL STUDY SESSION LOGGER & SEARCHABLE HISTORY
+         ====================================================================== -->
+    <div class="cols">
+      <section aria-labelledby="formTitle">
+        <h2 id="formTitle">Add a study session</h2>
+        <form id="form" novalidate>
+          <div class="fields">
+            <label for="date">Date
+              <input id="date" type="date">
+              <span class="err" id="dateErr" role="alert"></span>
+            </label>
+
+            <label for="subject">Subject
+              <select id="subject"></select>
+              <span class="err" id="subjectErr" role="alert"></span>
+            </label>
+
+            <label id="customSubWrap" for="customSubject" hidden>Custom subject name
+              <input id="customSubject" maxlength="30" placeholder="e.g. Economics">
+              <span class="err" id="customSubjectErr" role="alert"></span>
+            </label>
+
+            <label for="topic">Topic (optional)
+              <input id="topic" maxlength="60" placeholder="e.g. Algebra">
+              <span class="err" aria-hidden="true"></span>
+            </label>
+
+            <label for="minutes">Minutes studied
+              <input id="minutes" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 25">
+              <span class="err" id="minutesErr" role="alert"></span>
+            </label>
+
+            <label for="confidence">Confidence
+              <select id="confidence"></select>
+              <span class="err" id="confidenceErr" role="alert"></span>
+            </label>
+
+            <label for="technique">Technique (optional)
+              <select id="technique"></select>
+              <span class="err" id="techniqueErr" role="alert"></span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button type="submit" class="primary" id="save">Add session</button>
+            <button type="button" id="cancel" hidden>Cancel edit</button>
+            <span id="status" class="mute" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="hist-heading">
+        <h2 id="hist-heading">Study history</h2>
+        <div class="fields" id="filters">
+          <label for="q">Search
+            <input id="q" type="search" placeholder="Subject, topic or date">
+          </label>
+          <label for="fSubject">Subject
+            <select id="fSubject"></select>
+          </label>
+          <label for="fTech">Technique
+            <select id="fTech"></select>
+          </label>
+          <label for="from">Start date
+            <input id="from" type="date">
+          </label>
+          <label for="to">End date
+            <input id="to" type="date">
+          </label>
+        </div>
+        <div class="row" style="margin:10px 0">
+          <button type="button" id="reset">Reset Filters</button>
+          <span class="mute" id="count" role="status" aria-live="polite"></span>
+        </div>
+        <ul id="list" class="clean-list"></ul>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         6. ORIGINAL STREAK, NEXT STEP COACH & EXAM COUNTDOWN
+         ====================================================================== -->
+    <section aria-labelledby="coach-heading">
+      <h2 id="coach-heading">Streak and next step</h2>
+      <div class="cols cols-equal">
+        <div>
+          <p id="streak" style="margin-top:0"></p>
+          <p id="coach"></p>
+        </div>
+        <div>
+          <form id="examForm" novalidate>
+            <div class="fields">
+              <label for="examName">Exam name
+                <input id="examName" maxlength="40" placeholder="e.g. Maths Paper 1">
+              </label>
+              <label for="examDate">Exam date
+                <input id="examDate" type="date">
+              </label>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button type="submit">Save exam</button>
+              <button type="button" id="examClear">Remove exam</button>
+            </div>
+            <span class="err" id="examErr" role="alert"></span>
+          </form>
+          <p id="countdown" style="font-weight:600; margin-bottom:4px"></p>
+          <div id="examList" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module">
+
+    /* ========================================================================
+       1. CONSTANTS, HELPERS & VALIDATION (Preserving Original Rules)
+       ======================================================================== */
+    const $ = id => document.getElementById(id);
+    const SUBJECTS = ['Maths', 'Science', 'English', 'History', 'Geography', 'Computer Science'];
+    const TECHNIQUES = [
+      'General Study',
+      'Pomodoro',
+      'Active Recall',
+      'Spaced Repetition',
+      'Feynman Technique',
+      'Blurting',
+      'SQ3R Reading',
+      'Interleaving',
+      'Practice Paper'
+    ];
+    const SR_INTERVALS = [1, 3, 7, 14, 30];
+    const THEME_KEY = 'studysprint.theme';
+    let chartRangeDays = 7; // Default to original 7-day subject chart
+
+    const esc = t => String(t || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const today = () => iso(new Date());
+    const daysAgo = n => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return iso(d);
+    };
+    const addDays = (dateStr, n) => {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + n);
+      return iso(d);
+    };
+    const realDate = s => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+      const d = new Date(s + 'T00:00:00Z');
+      return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+    };
+    const gap = s => Math.round((Date.parse(today()) - Date.parse(s)) / 864e5);
+    const hrs = m => +(m / 60).toFixed(2);
+
+    const valid = s =>
+      s &&
+      typeof s.id === 'string' &&
+      /^[\w-]+$/.test(s.id) &&
+      realDate(s.date) &&
+      typeof s.subject === 'string' &&
+      s.subject.trim().length > 0 &&
+      s.subject.trim().length <= 30 &&
+      Number.isInteger(s.minutes) &&
+      s.minutes > 0 &&
+      s.minutes <= 1440 &&
+      [1, 2, 3, 4, 5].includes(s.confidence);
+
+    const samples = () => [
+      [0, 'Maths', 'Algebra', 'Pomodoro', 45, 3],
+      [1, 'English', 'Essay writing', 'SQ3R Reading', 40, 4],
+      [2, 'History', 'Revision notes', 'Feynman Technique', 30, 3],
+      [3, 'Science', 'Cells', 'Active Recall', 35, 2],
+      [6, 'Maths', 'Geometry', 'Spaced Repetition', 30, 5],
+      [11, 'Geography', 'Plate Tectonics', 'Blurting', 40, 3],
+      [18, 'Computer Science', 'Sorting Algorithms', 'Interleaving', 50, 4]
+    ].map(([n, subject, topic, technique, minutes, confidence], i) => ({
+      id: 'sample-' + i,
+      date: daysAgo(n),
+      subject,
+      topic,
+      technique,
+      minutes,
+      confidence,
+      srDone: [],
+      sample: true
+    }));
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    }
+
+    /* ========================================================================
+       2. DATA: saved in this browser, synced to Firestore when configured
+       ======================================================================== */
+    // Paste your Firebase web config here, e.g. { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+    const FIREBASE_CONFIG = null;
+    const KEY = 'studysprint.v2';
+    let editing = null, pending = null, pendingResetAll = false, pushCloud = null;
+
+    function normalize(d) {
+      if (!d || !Array.isArray(d.sessions)) return null;
+      const list = v => (Array.isArray(v) ? v.filter(Boolean) : []);
+      return {
+        sessions: d.sessions.filter(valid),
+        goal: d.goal > 0 && d.goal <= 168 ? d.goal : 10,
+        goal30: d.goal30 >= 1 && d.goal30 <= 720 ? d.goal30 : 40,
+        exam: d.exam || null,
+        exams: list(d.exams).filter(x => realDate(x.date)),
+        matrix: list(d.matrix),
+        labNotes: list(d.labNotes),
+        updatedAt: Number(d.updatedAt) || 0
+      };
+    }
+
+    function warn(msg) {
+      $('storageWarn').textContent = msg;
+      $('storageWarn').hidden = !msg;
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { warn('This browser blocked saving; changes may be lost on refresh.'); }
+    }
+
+    let state = null;
+    try { state = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('studysprint.v1'))); }
+    catch (e) { console.warn('Saved data could not be read', e); }
+    if (!state) {
+      state = normalize({ sessions: samples() });
+      saveLocal();
+    }
+
+    function save() {
+      state.updatedAt = Date.now();
+      saveLocal();
+      if (pushCloud) pushCloud();
+    }
+
+    async function initDatabase() {
+      if (!FIREBASE_CONFIG) return;
+      try {
+        const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+        const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, setDoc, onSnapshot }] =
+          await Promise.all(['app', 'auth', 'firestore'].map(n => import(base + n + '.js')));
+        const app = initializeApp(FIREBASE_CONFIG);
+        const { user } = await signInAnonymously(getAuth(app));
+        const ref = doc(getFirestore(app), 'users', user.uid);
+        const failed = e => { console.error(e); warn('Cloud sync failed. Your changes are still saved in this browser.'); };
+        const push = () => setDoc(ref, JSON.parse(JSON.stringify(state))).then(() => warn(''), failed);
+
+        onSnapshot(ref, snap => {
+          const remote = snap.exists() ? normalize(snap.data()) : null;
+          if (remote && remote.updatedAt > state.updatedAt) {
+            state = remote;
+            saveLocal();
+            $('goal').value = state.goal;
+            $('goal30').value = state.goal30;
+            syncDropdowns();
+            render();
+          } else if (!snap.metadata.fromCache && (!remote || state.updatedAt > remote.updatedAt)) {
+            push();
+          }
+          pushCloud = push;
+        }, failed);
+      } catch (e) {
+        console.error(e);
+        warn('Cloud database unavailable. Your changes are still saved in this browser.');
+      }
+    }
+
+    /* ========================================================================
+       3. THEME SWITCHER (Auto / Light / Dark)
+       ======================================================================== */
+    const THEMES = ['auto', 'light', 'dark'];
+    let currentTheme = 'auto';
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (THEMES.includes(savedTheme)) currentTheme = savedTheme;
+    } catch (e) {}
+
+    function applyTheme(t) {
+      currentTheme = t;
+      if (t === 'auto') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+      $('themeToggle').textContent = `Theme: ${t[0].toUpperCase() + t.slice(1)}`;
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    }
+
+    $('themeToggle').onclick = () => {
+      const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
+      applyTheme(next);
+    };
+    applyTheme(currentTheme);
+
+    /* ========================================================================
+       4. DROPDOWN OPTIONS (Preserving Original Option Labels & Values)
+       ======================================================================== */
+    function getAllSubjects() {
+      const set = new Set(SUBJECTS);
+      state.sessions.forEach(s => { if (s.subject) set.add(s.subject); });
+      return [...set];
+    }
+
+    function syncDropdowns() {
+      const subs = getAllSubjects();
+      const subOptions = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+      const prevMain = $('subject').value;
+      const prevFilter = $('fSubject').value;
+
+      $('subject').innerHTML =
+        `<option value="">Choose</option>` +
+        subOptions +
+        `<option value="__custom__">+ Add custom subject…</option>`;
+
+      $('fSubject').innerHTML = `<option value="">All subjects</option>` + subOptions;
+
+      ['brSubject', 'fySubject', 'sqSubject'].forEach(id => {
+        const el = $(id);
+        const prev = el.value;
+        el.innerHTML = subOptions;
+        if (subs.includes(prev)) el.value = prev;
+      });
+
+      if ([...$('subject').options].some(o => o.value === prevMain)) $('subject').value = prevMain;
+      if ([...$('fSubject').options].some(o => o.value === prevFilter)) $('fSubject').value = prevFilter;
+    }
+
+    const techOpts = TECHNIQUES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    $('technique').innerHTML = techOpts;
+    $('pomoTech').innerHTML = techOpts;
+    $('pomoTech').value = 'Pomodoro';
+    $('fTech').innerHTML = `<option value="">All techniques</option>` + techOpts;
+
+    const confOpts = [
+      [1, '1 - Lost'],
+      [2, '2 - Shaky'],
+      [3, '3 - Okay'],
+      [4, '4 - Good'],
+      [5, '5 - Confident']
+    ].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+
+    $('confidence').innerHTML = `<option value="">Rate 1 to 5</option>` + confOpts;
+    ['brConf', 'fyConf', 'sqConf'].forEach(id => {
+      $(id).innerHTML = confOpts;
+      $(id).value = '3';
+    });
+
+    $('subject').onchange = () => {
+      const isCustom = $('subject').value === '__custom__';
+      $('customSubWrap').hidden = !isCustom;
+      if (isCustom) $('customSubject').focus();
+    };
+
+    /* ========================================================================
+       5. POMODORO ENGINE (Focus / Short Break / Long Break + Web Audio Chime)
+       ======================================================================== */
+    let pomoPhase = 'focus'; // 'focus' | 'short' | 'long'
+    let focusPresetMins = 25;
+    let pomoCyclesDone = 0; // 0..4
+    let pomoTotalMs = 25 * 60000;
+    let pomoLeftMs = pomoTotalMs;
+    let pomoEndTs = 0;
+    let pomoTickId = 0;
+    let soundEnabled = true;
+    let unloggedFocus = 0;
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 gentle triad
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.7);
+        });
+      } catch (e) {}
+    }
+
+    function renderCycleDots() {
+      const currentCycle = (pomoCyclesDone % 4) + 1;
+      $('pomoCycleText').textContent = `Cycle ${currentCycle} / 4`;
+      $('pomoCycleDots').innerHTML = [0, 1, 2, 3]
+        .map(i => `<span class="cycle-dot ${i < (pomoCyclesDone % 4) ? 'done' : ''}" title="Pomodoro ${i + 1}"></span>`)
+        .join('');
+    }
+
+    function setPomoPhase(phase, autoStart = false) {
+      stopPomo();
+      pomoPhase = phase;
+      document.querySelectorAll('[data-phase]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.phase === phase);
+      });
+
+      const mins = phase === 'focus' ? focusPresetMins : phase === 'short' ? 5 : 15;
+      pomoTotalMs = mins * 60000;
+      pomoLeftMs = pomoTotalMs;
+      $('tStart').textContent = 'Start';
+      $('tMsg').textContent =
+        phase === 'focus'
+          ? `Study for ${mins} minutes, then log it.`
+          : phase === 'short'
+            ? 'Short Break (5m): stretch, hydrate, and rest your eyes.'
+            : 'Long Break (15m): great job completing 4 Pomodoros! Recharge.';
+      drawPomo();
+      if (autoStart) startPomo();
+    }
+
+    const getRemainingPomo = () => (pomoEndTs ? Math.max(0, pomoEndTs - Date.now()) : pomoLeftMs);
+
+    function drawPomo() {
+      const rem = getRemainingPomo();
+      const sec = Math.ceil(rem / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      $('clock').textContent = `${mm}:${ss}`;
+
+      const pct = pomoTotalMs > 0 ? Math.min(100, Math.round(((pomoTotalMs - rem) / pomoTotalMs) * 100)) : 0;
+      $('pomoBar').style.width = pct + '%';
+
+      if (pomoEndTs && sec === 0) {
+        stopPomo();
+        playChime();
+        const auto = $('pomoAuto').checked;
+
+        if (pomoPhase === 'focus') {
+          pomoCyclesDone++;
+          renderCycleDots();
+          const nextPhase = pomoCyclesDone % 4 === 0 ? 'long' : 'short';
+          showToast('Focus Pomodoro complete! Time for a break.');
+          unloggedFocus = focusPresetMins;
+          setPomoPhase(nextPhase, auto);
+          $('tMsg').textContent = `Focus complete (${focusPresetMins}m)! Click "Log this time", or enjoy your break.`;
+        } else {
+          showToast('Break complete! Ready for next Focus cycle.');
+          setPomoPhase('focus', auto);
+        }
+      }
+    }
+
+    function startPomo() {
+      if (!pomoLeftMs) pomoLeftMs = pomoTotalMs;
+      pomoEndTs = Date.now() + pomoLeftMs;
+      pomoTickId = setInterval(drawPomo, 250);
+      $('tStart').textContent = 'Pause';
+      $('tMsg').textContent = pomoPhase === 'focus' ? 'Focus timer running — stay in deep flow!' : 'Break timer running — relax.';
+      drawPomo();
+    }
+
+    function stopPomo() {
+      pomoLeftMs = getRemainingPomo();
+      pomoEndTs = 0;
+      clearInterval(pomoTickId);
+      $('tStart').textContent = 'Start';
+    }
+
+    document.querySelectorAll('[data-phase]').forEach(btn => {
+      btn.onclick = () => setPomoPhase(btn.dataset.phase, false);
+    });
+
+    document.querySelectorAll('[data-mins]').forEach(btn => {
+      btn.onclick = () => {
+        focusPresetMins = Number(btn.dataset.mins);
+        document.querySelectorAll('[data-mins]').forEach(b => b.setAttribute('aria-pressed', b === btn));
+        if (pomoPhase === 'focus') {
+          setPomoPhase('focus', false);
+        } else {
+          showToast(`Focus duration set to ${focusPresetMins}m.`);
+        }
+      };
+    });
+
+    $('tStart').onclick = () => {
+      if (pomoEndTs) {
+        stopPomo();
+        $('tMsg').textContent = 'Timer paused.';
+        drawPomo();
+      } else {
+        startPomo();
+      }
+    };
+
+    $('tReset').onclick = () => setPomoPhase(pomoPhase, false);
+
+    $('pomoSoundBtn').onclick = () => {
+      soundEnabled = !soundEnabled;
+      $('pomoSoundBtn').setAttribute('aria-pressed', soundEnabled);
+      $('pomoSoundBtn').textContent = `Chime: ${soundEnabled ? 'On' : 'Off'}`;
+      if (soundEnabled) playChime();
+    };
+
+    $('tLog').onclick = () => {
+      const elapsed = pomoPhase === 'focus' ? Math.floor((pomoTotalMs - getRemainingPomo()) / 60000) : 0;
+      const done = elapsed || unloggedFocus;
+      if (!done) {
+        $('tMsg').textContent = 'Run the Focus timer for at least 1 minute first.';
+        return;
+      }
+      unloggedFocus = 0;
+      if (pomoPhase === 'focus') {
+        stopPomo();
+        pomoLeftMs = pomoTotalMs;
+        drawPomo();
+      }
+      resetForm();
+      $('minutes').value = done;
+      $('technique').value = $('pomoTech').value || 'Pomodoro';
+      $('tMsg').textContent = `${done} min added to the form. Choose a subject and confidence, then save.`;
+      $('formTitle').scrollIntoView({ behavior: 'smooth' });
+      $('subject').focus({ preventScroll: true });
+    };
+
+    renderCycleDots();
+
+    /* ========================================================================
+       6. DASHBOARD (ORIGINAL 7-DAY + 30-DAY MONTHLY) & SMART ALERTS
+       ======================================================================== */
+    document.querySelectorAll('[data-range]').forEach(btn => {
+      btn.onclick = () => {
+        chartRangeDays = Number(btn.dataset.range);
+        document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', b === btn));
+        $('chartTitleText').textContent = `Time per subject, last ${chartRangeDays} days`;
+        renderDashboard();
+      };
+    });
+
+    function getSpacedRepetitionItems() {
+      const topicMap = new Map();
+      [...state.sessions]
+        .filter(s => s.topic && s.topic.trim().length > 0)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .forEach(s => {
+          const key = `${s.subject.toLowerCase()}::${s.topic.trim().toLowerCase()}`;
+          topicMap.set(key, s);
+        });
+
+      const items = [];
+      topicMap.forEach(session => {
+        const ageDays = Math.max(0, gap(session.date));
+        const doneArr = Array.isArray(session.srDone) ? session.srDone : [];
+        const dueInterval = SR_INTERVALS.find(iv => ageDays >= iv && !doneArr.includes(iv));
+        const nextUpcoming = SR_INTERVALS.find(iv => !doneArr.includes(iv));
+        if (nextUpcoming !== undefined) {
+          items.push({
+            session,
+            ageDays,
+            doneArr,
+            dueInterval,
+            nextUpcoming,
+            dueDate: addDays(session.date, nextUpcoming)
+          });
+        }
+      });
+
+      return items.sort((a, b) => {
+        if (a.dueInterval && !b.dueInterval) return -1;
+        if (!a.dueInterval && b.dueInterval) return 1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+    }
+
+    function renderDashboard() {
+      const all = state.sessions;
+
+      // 1. Original 7-Day Rolling Window & Weekly Goal Progress
+      const week = all.filter(s => {
+        const g = gap(s.date);
+        return g >= 0 && g <= 6;
+      });
+      const mins = week.reduce((a, s) => a + s.minutes, 0);
+      const target = Math.round(state.goal * 60);
+      const pct = Math.min(100, Math.floor((mins / target) * 100));
+
+      $('total').textContent = hrs(mins) + ' h';
+      $('fill').style.width = pct + '%';
+      $('track').setAttribute('aria-valuenow', pct);
+      $('progressText').textContent = `${pct}% of your ${state.goal} h goal`;
+
+      // 2. 30-Day Monthly Window & Consistency Heatmap
+      const month = all.filter(s => {
+        const g = gap(s.date);
+        return g >= 0 && g <= 29;
+      });
+      const mins30 = month.reduce((a, s) => a + s.minutes, 0);
+      const target30 = Math.round(state.goal30 * 60);
+      const pct30 = Math.min(100, Math.floor((mins30 / target30) * 100));
+      const dailyPace = +(state.goal30 / 30).toFixed(2);
+
+      $('monthSummaryBadge').textContent = `Last 30d: ${hrs(mins30)} h`;
+      $('total30').textContent = hrs(mins30) + ' h';
+      $('paceText').textContent = `Target pace: ${dailyPace} h/day`;
+      $('fill30').style.width = pct30 + '%';
+      $('track30').setAttribute('aria-valuenow', pct30);
+      $('progressText30').textContent = `${pct30}% of your ${state.goal30} h 30-day goal`;
+
+      const cells = [];
+      for (let i = 29; i >= 0; i--) {
+        const dStr = daysAgo(i);
+        const dayMins = month.filter(s => s.date === dStr).reduce((a, s) => a + s.minutes, 0);
+        const dayNum = Number(dStr.slice(8, 10));
+        let lv = '';
+        if (dayMins >= 90) lv = 'lv4';
+        else if (dayMins >= 50) lv = 'lv3';
+        else if (dayMins >= 25) lv = 'lv2';
+        else if (dayMins > 0) lv = 'lv1';
+        cells.push(`<div class="hm-cell ${lv} ${i === 0 ? 'today' : ''}" title="${dStr}: ${dayMins} min">${dayNum}</div>`);
+      }
+      $('heatmap30').innerHTML = cells.join('');
+
+      // 3. Time per subject bar chart (7-day default, toggleable to 30-day)
+      const activeWindow = chartRangeDays === 30 ? month : week;
+      const by = {};
+      activeWindow.forEach(s => { by[s.subject] = (by[s.subject] || 0) + s.minutes; });
+      const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+
+      $('chart').innerHTML = rows.length
+        ? rows.map(([n, m]) => `
+            <div class="bar">
+              <span title="${esc(n)}">${esc(n === 'Computer Science' ? 'Computing' : n)}</span>
+              <span class="bar-track"><i style="width:${(m / rows[0][1]) * 100}%"></i></span>
+              <span>${hrs(m)} h</span>
+            </div>
+          `).join('')
+        : `<p class="mute">No sessions in the last ${chartRangeDays} days. Add one to see your chart.</p>`;
+
+      // 4. Weakest subject (Exact original logic: lowest confidence across all saved sessions)
+      if (all.length) {
+        const low = Math.min(...all.map(s => s.confidence));
+        const names = [...new Set(all.filter(s => s.confidence === low).map(s => s.subject))];
+        $('weak').innerHTML = `<strong>${esc(names.join(', '))}</strong><div class="mute">Lowest recorded confidence: ${low} out of 5 (all saved sessions)</div>`;
+
+        const confMap = {};
+        all.forEach(s => {
+          if (!confMap[s.subject]) confMap[s.subject] = [];
+          confMap[s.subject].push(s.confidence);
+        });
+        $('confOverview').innerHTML = `<div class="row">` +
+          Object.entries(confMap).map(([sub, arr]) => {
+            const avg = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+            return `<span class="badge conf-${Math.round(avg)}">${esc(sub)}: ${avg}/5</span>`;
+          }).join('') +
+          `</div>`;
+      } else {
+        $('weak').innerHTML = '<p class="mute">Add a session to find your weakest subject.</p>';
+        $('confOverview').innerHTML = '';
+      }
+
+      // 5. Smart Alerts (Exact original 3+ day subject alert & weekly target alert + SR due alert)
+      const alerts = [];
+      getAllSubjects().forEach(n => {
+        const dates = all.filter(s => s.subject === n && s.date <= today()).map(s => s.date).sort();
+        if (!dates.length) return;
+        const d = gap(dates[dates.length - 1]);
+        if (d >= 3) {
+          alerts.push(`<div class="alert">You haven’t studied ${esc(n)} for ${d} days. Time to revise it!</div>`);
+        }
+      });
+
+      const short = target - mins;
+      alerts.push(
+        short > 0
+          ? `<div class="alert">You’re ${hrs(short)} ${hrs(short) === 1 ? 'hour' : 'hours'} short of this week’s target.</div>`
+          : `<div class="alert good">Congratulations! You’ve met your ${state.goal}-hour weekly target.</div>`
+      );
+
+      const srDue = getSpacedRepetitionItems().filter(item => item.dueInterval !== undefined);
+      if (srDue.length) {
+        const top = srDue[0];
+        alerts.push(`
+          <div class="alert info">
+            <span>Spaced Repetition Due (${srDue.length}): "${esc(top.session.topic)}" (${esc(top.session.subject)}) reached Day ${top.dueInterval}.</span>
+            <button type="button" class="sm" data-sr-review="${esc(top.session.id)}" data-sr-day="${top.dueInterval}">Mark Revised</button>
+          </div>
+        `);
+      }
+
+      $('alerts').innerHTML = alerts.join('');
+      $('clear').hidden = !all.some(s => s.sample);
+    }
+
+    /* ========================================================================
+       7. STUDY TECHNIQUES WORKBENCH (6 INTERACTIVE LABS)
+       ======================================================================== */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn));
+        document.querySelectorAll('.tech-panel').forEach(p => {
+          p.classList.toggle('active', p.id === `panel-${target}`);
+        });
+      };
+    });
+
+    // --- 7A. Spaced Repetition Schedule Renderer & Action ---
+    function renderSpacedRepetition() {
+      const items = getSpacedRepetitionItems();
+      if (!items.length) {
+        $('srList').innerHTML = '<p class="mute">Log any session with a Topic name to generate a 1-3-7-14-30 day spaced repetition schedule.</p>';
+        return;
+      }
+
+      $('srList').innerHTML = items.map(item => {
+        const { session, dueInterval, nextUpcoming, dueDate, doneArr } = item;
+        const stepsHtml = SR_INTERVALS.map(iv => {
+          const isDone = doneArr.includes(iv);
+          const isDue = iv === dueInterval;
+          return `<span class="sr-step ${isDone ? 'done' : isDue ? 'due' : ''}">D${iv}</span>`;
+        }).join('');
+
+        return `
+          <div class="sr-card">
+            <div>
+              <div class="row" style="gap:6px">
+                <strong>${esc(session.topic)}</strong>
+                <span class="badge">${esc(session.subject)}</span>
+                ${dueInterval
+                  ? `<span class="badge conf-1">Due Now (Day ${dueInterval})</span>`
+                  : `<span class="badge">Next: Day ${nextUpcoming} (${dueDate})</span>`}
+              </div>
+              <div class="sr-steps">${stepsHtml}</div>
+            </div>
+            <div>
+              ${dueInterval
+                ? `<button type="button" class="sm primary" data-sr-review="${esc(session.id)}" data-sr-day="${dueInterval}">Mark Day ${dueInterval} Revised</button>`
+                : `<span class="mute">Up to date</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markSrRevised(sessionId, dayInterval) {
+      const idx = state.sessions.findIndex(s => s.id === sessionId);
+      if (idx === -1) return;
+      const s = state.sessions[idx];
+      const srDone = Array.isArray(s.srDone) ? [...s.srDone] : [];
+      if (!srDone.includes(dayInterval)) srDone.push(dayInterval);
+      state.sessions[idx] = { ...s, srDone };
+      save();
+      render();
+      showToast(`Day ${dayInterval} spaced repetition marked complete!`);
+    }
+
+    document.addEventListener('click', e => {
+      const revId = e.target.dataset.srReview;
+      const revDay = Number(e.target.dataset.srDay);
+      if (revId && revDay) markSrRevised(revId, revDay);
+    });
+
+    // --- 7B. Active Recall & Blurting Pad ---
+    let notesHidden = false;
+    $('brToggleBtn').onclick = () => {
+      notesHidden = !notesHidden;
+      $('brRefWrap').classList.toggle('hidden-notes', notesHidden);
+      $('brToggleBtn').textContent = notesHidden ? 'Reveal Reference Notes' : 'Hide Reference Notes';
+    };
+
+    $('brSaveBtn').onclick = () => {
+      const subject = $('brSubject').value;
+      const topic = $('brTopic').value.trim();
+      const dump = $('brDump').value.trim();
+      const confidence = Number($('brConf').value) || 3;
+      const minutes = Math.max(1, Math.min(1440, Math.round(Number($('brMins').value) || 20)));
+
+      if (!topic && !dump) {
+        showToast('Enter a topic or write your brain dump first.');
+        return;
+      }
+
+      state.sessions.push({
+        id: 's' + Date.now().toString(36),
+        date: today(),
+        subject,
+        topic: topic || 'Active Recall Blurting',
+        technique: 'Blurting',
+        minutes,
+        confidence,
+        srDone: []
+      });
+      if (!Array.isArray(state.labNotes)) state.labNotes = [];
+      state.labNotes.push({
+        type: 'Blurting',
+        date: today(),
+        subject,
+        topic,
+        ref: $('brRef').value.trim(),
+        dump
+      });
+      $('brTopic').value = '';
+      $('brRef').value = '';
+      $('brDump').value = '';
+      notesHidden = false;
+      $('brRefWrap').classList.remove('hidden-notes');
+      $('brToggleBtn').textContent = 'Hide Reference Notes';
+
+      save();
+      render();
+      showToast('Active Recall / Blurting session logged!');
+    };
+
+    // --- 7C. Feynman Technique Worksheet ---
+    $('fySaveBtn').onclick = () => {
+      const subject = $('fySubject').value;
+      const concept = $('fyConcept').value.trim();
+      const simple = $('fySimple').value.trim();
+      const gaps = $('fyGaps').value.trim();
+      const refine = $('fyRefine').value.trim();
+      const confidence = Number($('fyConf').value) || 3;
+      const minutes = Math.max(1, Math.min(1440, Math.round(Number($('fyMins').value) || 25)));
+
+      if (!concept && !simple) {
+        showToast('Enter a concept name and simple explanation first.');
+        return;
+      }
+
+      state.sessions.push({
+        id: 's' + Date.now().toString(36),
+        date: today(),
+        subject,
+        topic: concept || 'Feynman Concept',
+        technique: 'Feynman Technique',
+        minutes,
+        confidence,
+        srDone: []
+      });
+      if (!Array.isArray(state.labNotes)) state.labNotes = [];
+      state.labNotes.push({
+        type: 'Feynman',
+        date: today(),
+        subject,
+        concept,
+        simple,
+        gaps,
+        refine
+      });
+      ['fyConcept', 'fySimple', 'fyGaps', 'fyRefine'].forEach(id => { $(id).value = ''; });
+      save();
+      render();
+      showToast('Feynman Technique session logged!');
+    };
+
+    // --- 7D. SQ3R Reading Method ---
+    $('sqSaveBtn').onclick = () => {
+      const subject = $('sqSubject').value;
+      const chapter = $('sqChapter').value.trim();
+      const confidence = Number($('sqConf').value) || 3;
+      const minutes = Math.max(1, Math.min(1440, Math.round(Number($('sqMins').value) || 30)));
+
+      if (!chapter) {
+        showToast('Enter the chapter or reading topic first.');
+        return;
+      }
+
+      state.sessions.push({
+        id: 's' + Date.now().toString(36),
+        date: today(),
+        subject,
+        topic: chapter,
+        technique: 'SQ3R Reading',
+        minutes,
+        confidence,
+        srDone: []
+      });
+      ['sq1', 'sq2', 'sq3', 'sq4', 'sq5'].forEach(id => { $(id).checked = false; });
+      $('sqChapter').value = '';
+      $('sqNotes').value = '';
+      save();
+      render();
+      showToast('SQ3R Reading session logged!');
+    };
+
+    // --- 7E. Interleaving & Practice Mixer ---
+    function generateInterleaveMix() {
+      const subs = getAllSubjects();
+      const shuffled = [...subs].sort(() => Math.random() - 0.5).slice(0, 3);
+      $('interleaveSuggestion').innerHTML = `
+        <strong>Recommended 75-Minute Interleaved Block (3 &times; 25m Pomodoros):</strong>
+        <div class="row" style="margin-top:8px">
+          <span class="badge tech">Pomodoro 1 (25m): ${esc(shuffled[0] || 'Maths')}</span>
+          <span class="badge tech">Pomodoro 2 (25m): ${esc(shuffled[1] || 'Science')}</span>
+          <span class="badge tech">Pomodoro 3 (25m): ${esc(shuffled[2] || 'History')}</span>
+        </div>
+        <div class="mute" style="margin-top:6px">Switch subjects immediately after each 5-minute break to force active retrieval.</div>
+      `;
+    }
+
+    $('shuffleMixBtn').onclick = generateInterleaveMix;
+    $('startMixPomoBtn').onclick = () => {
+      focusPresetMins = 25;
+      document.querySelectorAll('[data-mins]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mins === '25'));
+      $('pomoTech').value = 'Interleaving';
+      setPomoPhase('focus', false);
+      $('pomo-heading').scrollIntoView({ behavior: 'smooth' });
+      showToast('25m Interleaving block loaded into Pomodoro!');
+    };
+    generateInterleaveMix();
+
+    // --- 7F. Eisenhower Priority Matrix ---
+    function renderMatrix() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const items = state.matrix.filter(m => m.quad === q);
+        $(`cnt-${q}`).textContent = items.length;
+        $(`list-${q}`).innerHTML = items.length
+          ? items.map(m => `
+              <div class="q-task">
+                <span>${esc(m.text)}</span>
+                <button type="button" class="sm" data-mx-del="${esc(m.id)}" aria-label="Remove task">&times;</button>
+              </div>
+            `).join('')
+          : '<div class="mute" style="font-size:0.8rem">No tasks</div>';
+      });
+    }
+
+    $('matrixForm').onsubmit = e => {
+      e.preventDefault();
+      const text = $('mxTask').value.trim();
+      const quad = $('mxQuad').value;
+      if (!text) return;
+      state.matrix.push({ id: 'mx-' + Date.now().toString(36), text, quad });
+      $('mxTask').value = '';
+      save();
+      renderMatrix();
+    };
+
+    document.addEventListener('click', e => {
+      const mxDel = e.target.dataset.mxDel;
+      if (!mxDel) return;
+      state.matrix = state.matrix.filter(m => m.id !== mxDel);
+      save();
+      renderMatrix();
+    });
+
+    /* ========================================================================
+       8. ADD, EDIT & DELETE SESSIONS (Preserving Original Form & Validation)
+       ======================================================================== */
+    const FIELDS = ['date', 'subject', 'minutes', 'confidence'];
+
+    function setError(f, msg) {
+      const errEl = $(f + 'Err');
+      const inputEl = $(f);
+      if (errEl) errEl.textContent = msg;
+      if (inputEl) inputEl.setAttribute('aria-invalid', !!msg);
+    }
+
+    function resetForm() {
+      editing = null;
+      $('form').reset();
+      $('date').value = today();
+      $('technique').value = 'General Study';
+      $('customSubWrap').hidden = true;
+      FIELDS.forEach(f => setError(f, ''));
+      setError('customSubject', '');
+      $('formTitle').textContent = 'Add a study session';
+      $('save').textContent = 'Add session';
+      $('cancel').hidden = true;
+    }
+
+    $('form').onsubmit = e => {
+      e.preventDefault();
+      const date = $('date').value;
+      let subject = $('subject').value;
+      const customVal = $('customSubject').value.trim();
+      const technique = $('technique').value || 'General Study';
+      const raw = $('minutes').value.trim();
+      const confidence = Number($('confidence').value);
+      const minutes = Number(raw);
+
+      let customErr = '';
+      if (subject === '__custom__') {
+        if (!customVal) customErr = 'Enter a custom subject name.';
+        else subject = customVal;
+      }
+
+      const errors = {
+        date: !date
+          ? 'Enter a full date.'
+          : !realDate(date)
+            ? 'Use a real date (YYYY-MM-DD).'
+            : date > today()
+              ? 'Date cannot be in the future.'
+              : '',
+        subject: subject ? '' : 'Choose a subject.',
+        minutes: !/^\d+$/.test(raw) || minutes <= 0
+          ? 'Enter a whole number above 0.'
+          : minutes > 1440
+            ? 'A day has only 1440 minutes.'
+            : '',
+        confidence: confidence ? '' : 'Choose a rating from 1 to 5.'
+      };
+
+      FIELDS.forEach(f => setError(f, errors[f]));
+      setError('customSubject', customErr);
+
+      if (customErr) return $('customSubject').focus();
+      const bad = FIELDS.find(f => errors[f]);
+      $('status').textContent = '';
+      if (bad) return $(bad).focus();
+
+      const existing = editing ? state.sessions.find(s => s.id === editing) : null;
+      const entry = {
+        id: editing || 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        date,
+        subject,
+        minutes,
+        confidence,
+        topic: $('topic').value.trim(),
+        technique,
+        srDone: existing ? existing.srDone : []
+      };
+
+      const msg = editing ? 'Changes saved.' : 'Session added.';
+      state.sessions = editing
+        ? state.sessions.map(s => (s.id === editing ? entry : s))
+        : [...state.sessions, entry];
+
+      save();
+      syncDropdowns();
+      resetForm();
+      render();
+      $('status').textContent = msg;
+    };
+
+    $('cancel').onclick = resetForm;
+
+    function renderList() {
+      const q = $('q').value.trim().toLowerCase();
+      const sub = $('fSubject').value;
+      const tech = $('fTech').value;
+      const from = $('from').value;
+      const to = $('to').value;
+
+      const rows = state.sessions
+        .filter(s =>
+          (!q || `${s.subject} ${s.topic || ''} ${s.technique || ''} ${s.date}`.toLowerCase().includes(q)) &&
+          (!sub || s.subject === sub) &&
+          (!tech || s.technique === tech) &&
+          (!from || s.date >= from) &&
+          (!to || s.date <= to)
+        )
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      $('count').textContent =
+        from && to && from > to
+          ? 'Start date is after end date.'
+          : `Showing ${rows.length} of ${state.sessions.length}`;
+
+      $('list').innerHTML = rows.length
+        ? rows.map(s => `
+            <li>
+              <div>
+                <strong>${esc(s.subject)}</strong>${s.topic ? ': ' + esc(s.topic) : ''}
+                ${s.technique && s.technique !== 'General Study' ? `<span class="badge tech">${esc(s.technique)}</span>` : ''}
+                ${s.sample ? '<span class="mute">(sample)</span>' : ''}
+                <div class="mute">${s.date}, ${s.minutes} min, confidence ${s.confidence}/5</div>
+              </div>
+              <div class="row">
+                <button type="button" data-edit="${esc(s.id)}">Edit</button>
+                <button type="button" data-del="${esc(s.id)}">${pending === s.id ? 'Confirm delete' : 'Delete'}</button>
+              </div>
+            </li>
+          `).join('')
+        : `<li class="mute">${state.sessions.length ? 'No sessions match. Reset the filters to see all.' : 'No sessions yet. Add your first one.'}</li>`;
+    }
+
+    $('list').onclick = e => {
+      const { edit, del } = e.target.dataset;
+      if (edit) {
+        const s = state.sessions.find(x => x.id === edit);
+        if (!s) return;
+        syncDropdowns();
+        resetForm();
+        editing = edit;
+        FIELDS.forEach(f => { $(f).value = s[f]; });
+        $('topic').value = s.topic || '';
+        $('technique').value = TECHNIQUES.includes(s.technique) ? s.technique : 'General Study';
+        $('formTitle').textContent = 'Edit session';
+        $('save').textContent = 'Save changes';
+        $('cancel').hidden = false;
+        $('status').textContent = '';
+        $('formTitle').scrollIntoView({ behavior: 'smooth' });
+        $('date').focus({ preventScroll: true });
+      } else if (del) {
+        if (pending !== del) {
+          pending = del;
+          renderList();
+          return $('list').querySelector(`[data-del="${del}"]`).focus();
+        }
+        state.sessions = state.sessions.filter(s => s.id !== del);
+        pending = null;
+        if (editing === del) resetForm();
+        save();
+        syncDropdowns();
+        render();
+      }
+    };
+
+    /* ========================================================================
+       9. STREAK, NEXT STEP & EXAM COUNTDOWN (Preserving Original Logic + Multi-Exam)
+       ======================================================================== */
+    function renderExtras() {
+      const days = new Set(state.sessions.map(s => s.date));
+      let n = days.has(today()) ? 0 : 1;
+      let count = 0;
+      while (days.has(daysAgo(n))) {
+        count++;
+        n++;
+      }
+
+      $('streak').textContent = count
+        ? `Study streak: ${count} ${count === 1 ? 'day' : 'days'} in a row.${days.has(today()) ? '' : ' Study today to keep it.'}`
+        : 'No streak yet. Study today to start one.';
+
+      const latest = {};
+      [...state.sessions].sort((a, b) => a.date.localeCompare(b.date)).forEach(s => { latest[s.subject] = s; });
+      const next = Object.values(latest).sort((a, b) => a.confidence - b.confidence || a.date.localeCompare(b.date))[0];
+      $('coach').textContent = next
+        ? `Study next: ${next.subject}${next.topic ? ' (' + next.topic + ')' : ''}. Your latest confidence was ${next.confidence} out of 5.`
+        : '';
+
+      const sortedExams = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
+      if (sortedExams.length) {
+        const primary = sortedExams[0];
+        const left = -gap(primary.date);
+        $('countdown').textContent = left > 0
+          ? `${primary.name || 'Exam'}: ${left} ${left === 1 ? 'day' : 'days'} to go.`
+          : left === 0
+            ? `${primary.name || 'Exam'} is today. Good luck!`
+            : `${primary.name || 'Exam'} date has passed.`;
+
+        $('examList').innerHTML = sortedExams.map(x => {
+          const dLeft = -gap(x.date);
+          const lbl = dLeft > 0 ? `${dLeft}d left` : dLeft === 0 ? 'Today' : 'Passed';
+          return `
+            <div class="exam-item">
+              <span><strong>${esc(x.name || 'Exam')}</strong> (${x.date}) &mdash; ${lbl}</span>
+              <button type="button" class="sm" data-exam-del="${esc(x.id)}">Remove</button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        $('countdown').textContent = '';
+        $('examList').innerHTML = '';
+      }
+    }
+
+    $('examForm').onsubmit = e => {
+      e.preventDefault();
+      const date = $('examDate').value;
+      if (!realDate(date) || date < today()) {
+        $('examErr').textContent = 'Choose today or a future date.';
+        return;
+      }
+      $('examErr').textContent = '';
+      const name = $('examName').value.trim();
+      state.exam = { name, date };
+      state.exams.push({ id: 'ex-' + Date.now().toString(36), name: name || 'Exam', date });
+      $('examForm').reset();
+      save();
+      renderExtras();
+    };
+
+    $('examClear').onclick = () => {
+      state.exam = null;
+      state.exams = [];
+      $('examForm').reset();
+      $('examErr').textContent = '';
+      save();
+      renderExtras();
+    };
+
+    $('examList').onclick = e => {
+      const id = e.target.dataset.examDel;
+      if (!id) return;
+      state.exams = state.exams.filter(x => x.id !== id);
+      state.exam = state.exams[0] || null;
+      save();
+      renderExtras();
+    };
+
+    /* ========================================================================
+       10. GOALS, CLEAR SAMPLE DATA & JSON BACKUP
+       ======================================================================== */
+    $('goalForm').onsubmit = e => {
+      e.preventDefault();
+      const g = Number($('goal').value);
+      if (!(g > 0 && g <= 168)) {
+        $('goalErr').textContent = 'Enter hours above 0, up to 168.';
+        return;
+      }
+      $('goalErr').textContent = '';
+      state.goal = g;
+      save();
+      render();
+    };
+
+    $('goal30Form').onsubmit = e => {
+      e.preventDefault();
+      const g = Number($('goal30').value);
+      if (!(g >= 1 && g <= 720)) {
+        $('goal30Err').textContent = 'Enter hours from 1 up to 720.';
+        return;
+      }
+      $('goal30Err').textContent = '';
+      state.goal30 = g;
+      save();
+      render();
+    };
+
+    $('clear').onclick = () => {
+      if (state.sessions.some(s => s.id === editing && s.sample)) resetForm();
+      state.sessions = state.sessions.filter(s => !s.sample);
+      save();
+      syncDropdowns();
+      render();
+    };
+
+    $('resetAllBtn').onclick = () => {
+      if (!pendingResetAll) {
+        pendingResetAll = true;
+        $('resetAllBtn').textContent = 'Confirm Reset All?';
+        setTimeout(() => {
+          pendingResetAll = false;
+          $('resetAllBtn').textContent = 'Reset All Data';
+        }, 4000);
+        return;
+      }
+      pendingResetAll = false;
+      $('resetAllBtn').textContent = 'Reset All Data';
+      state = normalize({ sessions: [] });
+      $('goal').value = 10;
+      $('goal30').value = 40;
+      save();
+      syncDropdowns();
+      resetForm();
+      render();
+      showToast('All data reset.');
+    };
+
+    ['q', 'fSubject', 'fTech', 'from', 'to'].forEach(id => {
+      $(id).oninput = renderList;
+    });
+
+    $('reset').onclick = () => {
+      ['q', 'fSubject', 'fTech', 'from', 'to'].forEach(id => { $(id).value = ''; });
+      renderList();
+    };
+
+    function render() {
+      $('date').max = today();
+      $('examDate').min = today();
+      renderDashboard();
+      renderSpacedRepetition();
+      renderMatrix();
+      renderList();
+      renderExtras();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) render();
+    });
+
+    $('goal').value = state.goal;
+    $('goal30').value = state.goal30;
+    syncDropdowns();
+    resetForm();
+    render();
+    initDatabase();
+  </script>
+</body>
+</html>
